@@ -37,13 +37,17 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Qt5 COMPONENTS LinguistTools Core Widgets Gui Network Qml REQUIRED)
+find_package(Qt5 COMPONENTS LinguistTools Core Widgets Gui Network REQUIRED)
 
 if (NOT MSVC)
 if (NOT WIN32)
 set(FPIC "-fPIC")
 endif()
+if (ANDROID)
+set (CMAKE_C_FLAGS "-O3 ${FPIC} -Wno-deprecated -Wno-deprecated-declarations -fstack-protector-all")
+else()
 set (CMAKE_C_FLAGS "-flto=auto -O3 ${FPIC} -Wno-deprecated -Wno-deprecated-declarations -fstack-protector-all")
+endif()
 set (CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -Wno-unused-parameter -fexceptions -frtti")
 else()
 set(CMAKE_C_FLAGS "/O2")
@@ -239,7 +243,7 @@ if (APPLE)
 endif()
 
 # Some systems need rt library
-if (NOT WIN32 AND NOT APPLE)
+if (NOT WIN32 AND NOT APPLE AND NOT ANDROID)
     list(APPEND ALL_LIBRARIES rt)
 endif()
 
@@ -281,9 +285,17 @@ execute_process (
 )
 list(APPEND ALL_DEFINITIONS HAVE_BUILD_INFO)
 
-add_executable(novacoin-qt WIN32 ${ALL_SOURCES})
+if (ANDROID)
+    add_library(novacoin-qt SHARED ${ALL_SOURCES})
+    list(APPEND ALL_LIBRARIES log android)
+    list(APPEND ALL_DEFINITIONS ANDROID)
+else()
+    add_executable(novacoin-qt WIN32 ${ALL_SOURCES})
+endif()
 
-set(liboqs_DIR "/usr/local/lib/cmake/liboqs")
+if (NOT liboqs_DIR)
+    set(liboqs_DIR "/usr/local/lib/cmake/liboqs")
+endif()
 find_package(liboqs REQUIRED)
 
 target_precompile_headers(novacoin-qt
@@ -435,7 +447,7 @@ endif()
 
 target_include_directories(novacoin-qt PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/src/qt ${CMAKE_CURRENT_SOURCE_DIR}/src/json ${BerkeleyDB_INC} ${CMAKE_CURRENT_SOURCE_DIR}/src/additional/leveldb/helpers ${CMAKE_CURRENT_SOURCE_DIR}/src/additional/libqrencode ${Boost_INCLUDE_DIRS})
 
-target_link_libraries(novacoin-qt ${ALL_LIBRARIES} OQS::oqs)
+target_link_libraries(novacoin-qt ${ALL_LIBRARIES} OQS::oqs OpenSSL::Crypto)
 target_compile_features(novacoin-qt PUBLIC cxx_std_17)
 
 set_property(TARGET novacoin-qt PROPERTY CXX_STANDARD 17)

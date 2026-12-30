@@ -1730,7 +1730,7 @@ void static Discover()
             }
         }
     }
-#else
+#elif !defined(ANDROID) || (defined(__ANDROID_API__) && __ANDROID_API__ >= 24)
     // Get local host ip
     struct ifaddrs* myaddrs;
     if (getifaddrs(&myaddrs) == 0)

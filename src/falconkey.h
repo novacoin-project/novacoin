@@ -12,6 +12,7 @@
 #include "uint256.h"
 
 #include <oqs/oqs.h>
+#include <oqs/sig_falcon.h>
 
 /** A reference to a CFalconKey: the SHA256 of its serialized public key */
 class CFalconKeyID : public uint256
