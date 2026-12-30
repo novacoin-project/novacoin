@@ -42,7 +42,7 @@ The `android-build` branch contains uncommitted Android portability changes. ARM
 - [x] Connect and test the ARM64 APK on Xiaomi Mi 6 / Android 9 (manual user test passed).
 - [x] Add/update `doc/build-android.md` with reproducible English build instructions.
 - [x] Add `doc/build-android-ru.md` with the corresponding Russian build instructions.
-- [ ] Commit Android build support separately from future UI/appearance changes.
+- [x] Commit Android build support separately from future UI/appearance changes (`587f08d0`, `Add Android build support and documentation`).
 
 ## Known issues and decisions
 - The current x86_64 liboqs install stores Falcon-512 size macros in `oqs/sig_falcon.h`; `src/falconkey.h` now includes that header explicitly. The algorithm constants remain unchanged, preserving the existing serialized key sizes.
@@ -62,4 +62,4 @@ The `android-build` branch contains uncommitted Android portability changes. ARM
 - ARM64 runtime validation is confirmed by the user's manual Xiaomi Mi 6 test; no device-side logs were collected by the build environment.
 - Build documentation is available in English at `doc/build-android.md` and Russian at `doc/build-android-ru.md`; both describe the verified WSL2, x86_64 emulator, and generic Android device workflows, including Android 5.0/API 21 minimum, 64-bit ABI requirements, and minimum memory/storage guidance.
 - Repository review completed for the focused Android infrastructure set: `CMakeLists.txt`, `src/falconkey.h`, `src/net.cpp`, `doc/build-android.md`, `doc/build-android-ru.md`, and `PROGRESS.md`. Numerous other worktree changes and generated APK/log artifacts remain unrelated and must not be included in the infrastructure commit.
-- The next step is to prepare a separate Android infrastructure commit containing only the focused source and documentation files; UI changes and unrelated generated artifacts must remain outside that commit.
+- Android infrastructure was committed separately as `587f08d0` (`Add Android build support and documentation`). UI changes and unrelated generated artifacts remain outside that commit.
